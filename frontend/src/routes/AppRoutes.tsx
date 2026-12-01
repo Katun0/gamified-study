@@ -11,6 +11,7 @@ import AdminPanel from "../pages/Admin/AdminPanel";
 import { AuthProvider } from "../auth/AuthProvider";
 import RequireAdmin from "../auth/RequireAdmin";
 import RequireUser from "../auth/RequireUser";
+import Friends from "../pages/Friends/Friends";
 const Trail = lazy(() => import("../pages/Trail/Trail"));
 
 export default function AppRoutes() {
@@ -22,6 +23,7 @@ export default function AppRoutes() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route element={<RequireUser />}>
+            <Route path="/friends" element={<Friends />} />
             <Route path="/trails" element={<Suspense fallback={<Box sx={{ p: 4 }}><CircularProgress aria-label="Carregando trilha" /></Box>}><Trail /></Suspense>} />
           </Route>
           <Route element={<RequireAdmin />}>

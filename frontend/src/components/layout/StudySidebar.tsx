@@ -10,10 +10,11 @@ import {
   SchoolRounded,
   MenuBookRounded,
   TerminalRounded,
+  PeopleRounded,
 } from "@mui/icons-material";
 
 type Props = {
-  current?: "trails" | "admin" | "courses" | "lessons" | "problems";
+  current?: "trails" | "admin" | "courses" | "lessons" | "problems" | "friends";
 };
 
 export default function StudySidebar({ current }: Props) {
@@ -52,6 +53,7 @@ export default function StudySidebar({ current }: Props) {
       </NavLink>
       <span className="trail-nav-label">SUA JORNADA</span>
       <nav aria-label="Navegação principal">
+        {item("/friends", "Amigos", <PeopleRounded />, current === "friends")}
         {item(
           "/trails",
           "Minha trilha",

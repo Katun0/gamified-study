@@ -55,3 +55,9 @@
 
 # .env
 /.env
+
+# Local environment files and generated validation artifacts
+**/.env*
+/tmp/
+/output/
+/executor-update.tar.gz

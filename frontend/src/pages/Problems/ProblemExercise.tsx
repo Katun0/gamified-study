@@ -3,6 +3,7 @@ import {
   Alert,
   Box,
   Button,
+  Dialog,
   Stack,
   TextField,
   Typography,
@@ -12,9 +13,13 @@ import {
   CodeRounded,
   PlayArrowRounded,
   ScienceRounded,
+  OpenInFullRounded,
+  CloseFullscreenRounded,
 } from "@mui/icons-material";
 import { apiRequest } from "../../lib/api";
 import { useAuth, type Progression } from "../../auth/useAuth";
+import LessonContent from "../../components/LessonContent";
+import "./ProblemWorkspace.css";
 const PythonEditor = lazy(() => import("../../components/PythonEditor"));
 export type TestCase = {
   evaluationMode?: "stdin_stdout" | "function";
@@ -50,10 +55,14 @@ export function ProblemExercise({
   id,
   test,
   onSuccess,
+  title = "Desafio Python",
+  statement = "",
 }: {
   id: number;
   test: TestCase | null;
   onSuccess?: () => void;
+  title?: string;
+  statement?: string;
 }) {
   const { user, updateTotalXp } = useAuth();
   const [code, setCode] = useState(test?.functionTemplate || "");
@@ -61,6 +70,7 @@ export function ProblemExercise({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const checking = useRef(false);
+  const [expanded, setExpanded] = useState(false);
   async function check() {
     if (checking.current || !test || !code.trim()) return;
     checking.current = true;
@@ -88,8 +98,9 @@ export function ProblemExercise({
       setBusy(false);
     }
   }
-  return (
-    <Stack spacing={2} sx={{ mt: 2 }}>
+  const exercise = (
+    <Stack spacing={2} className={expanded ? "sq-workspace-editor" : undefined} sx={{ mt: expanded ? 0 : 2, minWidth: 0 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
       <Typography
         sx={{
           display: "flex",
@@ -102,6 +113,8 @@ export function ProblemExercise({
       >
         <CodeRounded fontSize="small" /> EDITOR PYTHON
       </Typography>
+      {!expanded && <Button size="small" startIcon={<OpenInFullRounded />} onClick={() => setExpanded(true)}>Expandir IDE</Button>}
+      </Box>
       <Suspense fallback={<Typography role="status">Carregando editor Python…</Typography>}>
       <PythonEditor
         value={code}
@@ -128,7 +141,16 @@ export function ProblemExercise({
       >
         {busy ? "Verificando código..." : "Executar e verificar"}
       </Button>
-      <Box aria-live="polite">
+      {expanded && test && <Box className="sq-workspace-test">
+        <Typography component="h3" sx={{ fontSize: 14, fontWeight: 800, mb: 1 }}>Caso de teste</Typography>
+        <Typography variant="caption">{test.evaluationMode === "function" ? "Argumentos" : "Entrada"}</Typography>
+        <pre>{test.evaluationMode === "function" ? JSON.stringify(test.functionArguments ?? [], null, 2) : (test.input || "(vazia)")}</pre>
+        <Typography variant="caption">{test.evaluationMode === "function" ? "Retorno esperado" : "Saída esperada"}</Typography>
+        <pre>{test.evaluationMode === "function" ? (test.expectedReturnType === "string" ? "Qualquer string" : JSON.stringify(test.expectedReturn, null, 2)) : (test.expected || "(vazia)")}</pre>
+      </Box>}
+      <Box aria-live="polite" className={expanded ? "sq-workspace-result" : undefined}>
+        {expanded && <Typography component="h3" sx={{ fontSize: 14, fontWeight: 800, mb: 1 }}>Resultado</Typography>}
+        {expanded && !result && !error && <Typography color="text.secondary" variant="body2">{busy ? "Executando seu código…" : "Execute o código para conferir o resultado."}</Typography>}
         {error && <Alert severity="error">{error}</Alert>}
         {result && (
           <Alert
@@ -177,6 +199,28 @@ export function ProblemExercise({
       </Box>
     </Stack>
   );
+  return <>
+    {!expanded && exercise}
+    <Dialog fullScreen open={expanded} aria-labelledby={`workspace-title-${id}`}
+      onClose={(event, reason) => {
+        // Esc dentro do CodeMirror libera Tab para navegação por teclado.
+        if (reason === "escapeKeyDown" && (event as KeyboardEvent).target instanceof Element && ((event as KeyboardEvent).target as Element).closest(".cm-editor")) return;
+        setExpanded(false);
+      }}
+      slotProps={{ paper: { className: "sq-problem-workspace" } }}>
+      <header className="sq-workspace-toolbar">
+        <Typography id={`workspace-title-${id}`} component="h1" sx={{ fontWeight: 800, fontSize: 16, overflowWrap: "anywhere" }}>{title}</Typography>
+        <Button onClick={() => setExpanded(false)} startIcon={<CloseFullscreenRounded />} sx={{ flexShrink: 0 }}>Voltar à lição</Button>
+      </header>
+      <div className="sq-workspace-columns">
+        <section className="sq-workspace-description" aria-label="Enunciado do desafio">
+          <Typography component="h2" sx={{ fontWeight: 800, fontSize: 14, mb: 2, color: "#7dd3fc" }}>Descrição do desafio</Typography>
+          <LessonContent content={statement || "Resolva o desafio utilizando o editor Python."} />
+        </section>
+        <section className="sq-workspace-coding" aria-label="Código e testes">{expanded && exercise}</section>
+      </div>
+    </Dialog>
+  </>;
 }
 export function TestCaseEditor({
   id,

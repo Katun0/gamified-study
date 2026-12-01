@@ -1,0 +1,15 @@
+.sq-problem-workspace.MuiDialog-paper { background: #0b1220; color: #e2e8f0; }
+.sq-workspace-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #334155; background: #111c2e; }
+.sq-workspace-columns { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); flex: 1; min-height: 0; gap: 12px; padding: 12px; overflow: hidden; }
+.sq-workspace-description, .sq-workspace-coding { min-width: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #334155; border-radius: 10px; padding: 20px; }
+.sq-workspace-description { background: #111827; }
+.sq-workspace-editor .sq-python-editor-content .cm-editor { height: clamp(280px, 45dvh, 650px); }
+.sq-workspace-test, .sq-workspace-result { padding: 16px; border: 1px solid #334155; border-radius: 10px; background: #111c2e; }
+.sq-workspace-test pre { padding: 12px; background: #0b1220; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 12px; }
+.sq-workspace-result .MuiAlert-message { min-width: 0; width: 100%; }
+@media (max-width: 800px) {
+  .sq-workspace-columns { grid-template-columns: minmax(0, 1fr); overflow: auto; display: block; }
+  .sq-workspace-description { max-height: 32dvh; margin-bottom: 12px; }
+  .sq-workspace-coding { overflow: visible; padding: 12px; }
+  .sq-workspace-toolbar { padding: 10px 12px; flex-wrap: wrap; }
+}

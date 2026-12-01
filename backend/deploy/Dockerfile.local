@@ -1,0 +1,16 @@
+FROM composer:2 AS composer
+FROM php:8.5-cli
+# DOM, XML and mbstring are already included in the official CLI image.
+RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev unzip git \
+    && docker-php-ext-install pdo_pgsql \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+WORKDIR /var/www/app
+ENV APP_ENV=dev APP_DEBUG=1 COMPOSER_ALLOW_SUPERUSER=1
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --prefer-dist --no-scripts --no-interaction --no-autoloader
+COPY . .
+RUN touch .env && composer dump-autoload --no-scripts \
+    && sed -i 's/\r$//' deploy/local-entrypoint.sh
+ENTRYPOINT ["sh", "deploy/local-entrypoint.sh"]
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]

@@ -145,6 +145,8 @@ export default function LessonProblems({
                 ) : (
                   <ProblemExercise
                     id={p.id}
+                    title={p.title}
+                    statement={p.statement}
                     test={p.testCase}
                     onSuccess={() => {
                       setRetry((value) => value + 1);

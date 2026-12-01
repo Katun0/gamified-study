@@ -18,3 +18,8 @@ config/secrets/
 !migrations/**
 !deploy/
 !deploy/api.conf
+!deploy/local-entrypoint.sh
+!deploy/local-init.php
+!tests/
+!tests/**
+!phpunit.dist.xml

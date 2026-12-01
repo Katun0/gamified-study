@@ -1,0 +1,48 @@
+name: gamified-study-local
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: study_local
+      POSTGRES_USER: study_local
+      POSTGRES_PASSWORD: local_only_password
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - local_database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U study_local -d study_local"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: ./backend
+      dockerfile: deploy/Dockerfile.local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "1"
+      APP_SECRET: local_only_application_secret
+      DATABASE_URL: "postgresql://study_local:local_only_password@db:5432/study_local?serverVersion=16&charset=utf8"
+      CORS_ALLOW_ORIGIN: '^http://(localhost|127\.0\.0\.1):5173$$'
+      DEFAULT_URI: http://localhost:8000
+      JWT_SECRET_KEY: /var/www/app/config/jwt/private.pem
+      JWT_PUBLIC_KEY: /var/www/app/config/jwt/public.pem
+      JWT_PASSPHRASE: local_only_jwt_passphrase
+      MAILER_DSN: null://null
+      MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
+      EXECUTOR_URL: http://host.docker.internal:8001
+      EXECUTOR_API_TOKEN: local_only_executor_token
+      KERNEL_CLASS: App\Kernel
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - local_jwt:/var/www/app/config/jwt
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  local_database:
+  local_jwt:
